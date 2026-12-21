@@ -127,6 +127,12 @@ jobs:
           name: scriptura-linux-executable
           path: build/
 
+      # Artifact upload does not preserve file modes, so the downloaded
+      # executable is 0644. Restore +x before appimagetool checks AppDir/AppRun
+      # (a symlink to this file) and before packaging the .deb.
+      - name: Restore executable permission
+        run: chmod +x build/scriptura
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -146,6 +152,7 @@ jobs:
           cp build/scriptura AppDir/usr/bin/
           cp deployment/linux/scriptura.desktop AppDir/usr/share/applications/ || echo "No desktop file found"
           cp src/icon.png AppDir/usr/share/icons/hicolor/256x256/apps/scriptura.png || echo "No icon found"
+          chmod +x AppDir/usr/bin/scriptura
           export APPIMAGE_EXTRACT_AND_RUN=1
           export QMAKE=/usr/bin/qmake6
           ./linuxdeploy-x86_64.AppImage --plugin qt --appdir AppDir --output appimage
